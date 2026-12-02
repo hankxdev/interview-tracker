@@ -128,6 +128,7 @@ textarea {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .brand-mark {
@@ -162,10 +163,22 @@ textarea {
   white-space: nowrap;
 }
 
+/* Compact top bar on small screens so the brand name stays visible. */
+@media (max-width: 639px) {
+  .sync-pill {
+    display: none;
+  }
+  .view-tab {
+    padding: 5px 8px;
+    font-size: 0.76rem;
+  }
+}
+
 .top-actions {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 
 .view-tabs {
@@ -174,6 +187,8 @@ textarea {
   padding: 3px;
   border-radius: 999px;
   border: 1px solid var(--border);
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .view-tab {
@@ -212,7 +227,7 @@ textarea {
   color: var(--text);
 }
 
-.desktop-add-btn {
+.btn.desktop-add-btn {
   display: none;
 }
 
@@ -1273,7 +1288,7 @@ textarea {
     padding: 20px;
   }
 
-  .desktop-add-btn {
+  .btn.desktop-add-btn {
     display: inline-flex;
   }
 

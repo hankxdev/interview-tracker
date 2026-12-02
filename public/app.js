@@ -1392,10 +1392,7 @@ function openJobDetailSheet(jobId) {
 
     <div class="sheet-footer" style="justify-content:space-between;">
       <button type="button" class="btn btn-danger btn-sm" id="detailDeleteBtn">Delete</button>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="btn btn-primary btn-sm" id="detailSaveNotesBtn">Save Notes</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-close-sheet="true">Done</button>
-      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="detailDoneBtn">Done</button>
     </div>
   `);
 
@@ -1550,10 +1547,14 @@ function openJobDetailSheet(jobId) {
     showToast("Interview date updated");
   });
 
-  document.getElementById("detailSaveNotesBtn").addEventListener("click", async () => {
-    const notes = document.getElementById("detailNotes").value.trim();
-    await store.updateApplication(job.id, { notes });
-    showToast("Notes saved");
+  document.getElementById("detailDoneBtn").addEventListener("click", async () => {
+    const notesEl = document.getElementById("detailNotes");
+    const newNotes = notesEl.value.trim();
+    // Save notes on Done only when changed, so closing without edits doesn't bump updated_at.
+    if (newNotes !== (job.notes || "").trim()) {
+      await store.updateApplication(job.id, { notes: newNotes });
+    }
+    closeSheet();
   });
 
   document.getElementById("detailEditAllBtn").addEventListener("click", () => {
