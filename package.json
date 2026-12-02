@@ -1,0 +1,15 @@
+{
+  "name": "interview-track",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple, fresh, mobile-first job hunting tracker built for Cloudflare Workers + D1 free tier.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init:local": "wrangler d1 migrations apply interview-track-db --local",
+    "db:init:remote": "wrangler d1 migrations apply interview-track-db --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,24 @@
+name = "interview-track"
+main = "src/worker.js"
+compatibility_date = "2025-05-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Cloudflare Access (Zero Trust) JWT configuration for multi-user IAM.
+# Set TEAM_DOMAIN (e.g. "https://your-team.cloudflareaccess.com") and
+# POLICY_AUD (Application Audience Tag from Cloudflare Zero Trust dashboard).
+# [vars]
+# TEAM_DOMAIN = "https://your-team.cloudflareaccess.com"
+# POLICY_AUD = "your-application-audience-tag"
+
+# Free-tier Cloudflare D1 (SQLite) database.
+# Create with: npx wrangler d1 create interview-track-db
+# Then replace database_id below with the ID returned by Wrangler.
+[[d1_databases]]
+binding = "DB"
+database_name = "interview-track-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
