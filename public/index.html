@@ -187,6 +187,18 @@
     <!-- Toast Notification -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+    <!-- Confirm Dialog -->
+    <div id="confirmBackdrop" class="confirm-backdrop hidden" role="alertdialog" aria-modal="true">
+      <div class="confirm-card" role="dialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <h3 id="confirmTitle" class="confirm-title">Are you sure?</h3>
+        <p id="confirmMessage" class="confirm-message"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="confirmOkBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+
     <script type="module" src="/app.js"></script>
   </body>
 </html>

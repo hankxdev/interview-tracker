@@ -837,12 +837,20 @@ function render() {
 
 // ---------- Sheet / Modal Controller ----------
 
-function openSheet(html) {
+// Guard state for the currently open sheet.
+const sheetGuard = {
+  confirmOnClose: false, // when true, closing requires an explicit action (no backdrop click)
+  dirty: false, // whether the form has unsaved edits
+};
+
+function openSheet(html, opts = {}) {
   const backdrop = document.getElementById("sheetBackdrop");
   const panel = document.getElementById("sheetPanel");
   panel.innerHTML = html;
   backdrop.classList.remove("hidden");
   document.body.style.overflow = "hidden";
+  sheetGuard.confirmOnClose = Boolean(opts.confirmOnDirty);
+  sheetGuard.dirty = false;
 }
 
 function closeSheet() {
@@ -851,6 +859,58 @@ function closeSheet() {
   document.getElementById("sheetPanel").innerHTML = "";
   document.body.style.overflow = "";
   state.activeJobId = null;
+  sheetGuard.confirmOnClose = false;
+  sheetGuard.dirty = false;
+}
+
+// User-initiated close: honor the "explicit close" + unsaved-changes guard.
+function requestCloseSheet() {
+  if (sheetGuard.confirmOnClose && sheetGuard.dirty) {
+    showConfirmDialog({
+      title: "Discard changes?",
+      message: "You have unsaved changes. If you close now, they'll be lost.",
+      confirmLabel: "Discard",
+      cancelLabel: "Keep editing",
+      danger: true,
+      onConfirm: () => closeSheet(),
+    });
+    return;
+  }
+  closeSheet();
+}
+
+// Custom confirmation dialog (replaces the ugly native window.confirm).
+function showConfirmDialog({
+  title = "Are you sure?",
+  message = "",
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
+  danger = false,
+  onConfirm = null,
+} = {}) {
+  const backdrop = document.getElementById("confirmBackdrop");
+  const titleEl = document.getElementById("confirmTitle");
+  const messageEl = document.getElementById("confirmMessage");
+  const okBtn = document.getElementById("confirmOkBtn");
+  const cancelBtn = document.getElementById("confirmCancelBtn");
+
+  titleEl.textContent = title;
+  messageEl.textContent = message;
+  okBtn.textContent = confirmLabel;
+  cancelBtn.textContent = cancelLabel;
+  okBtn.className = danger ? "btn btn-danger" : "btn btn-primary";
+  backdrop.classList.remove("hidden");
+
+  const settle = (fn) => () => {
+    backdrop.classList.add("hidden");
+    if (fn) fn();
+  };
+
+  okBtn.onclick = settle(onConfirm);
+  cancelBtn.onclick = settle(null);
+  backdrop.onclick = (e) => {
+    if (e.target === backdrop) settle(null)();
+  };
 }
 
 // ---------- Auth Sheets ----------
@@ -894,7 +954,7 @@ function openPinSheet() {
       </div>
       <button type="submit" class="btn btn-primary">Unlock</button>
     </form>
-  `);
+  `, { confirmOnDirty: true });
 
   document.getElementById("pinForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1051,7 +1111,7 @@ function openJobFormSheet(existingJob = null) {
         ${isEdit ? "Save Changes" : "Save Job"}
       </button>
     </div>
-  `);
+  `, { confirmOnDirty: true });
 
   function renderFormSteps() {
     const container = document.getElementById("formStepsList");
@@ -1426,7 +1486,14 @@ function openJobDetailSheet(jobId) {
     const labelIdx = e.target.dataset.editStepLabel;
     const dateIdx = e.target.dataset.editStepDate;
     const noteIdx = e.target.dataset.editStepNote;
-    const copy = steps.map((s) => ({ ...s }));
+
+    // Read the latest steps from state. Earlier inline edits (date/note/label)
+    // in this sheet already persisted via store.updateApplication, so the
+    // captured `steps` snapshot is stale and would silently drop them.
+    const freshJob = state.applications.find((a) => a.id === job.id);
+    const latestSteps =
+      freshJob && freshJob.steps && freshJob.steps.length ? freshJob.steps : steps;
+    const copy = latestSteps.map((s) => ({ ...s }));
 
     if (labelIdx !== undefined) {
       const val = e.target.value.trim();
@@ -1737,18 +1804,39 @@ function bindEvents() {
     if (btn) openJobDetailSheet(btn.dataset.openJob);
   });
 
+  // Mark the open form as dirty on any real edit, so unsaved changes are guarded.
+  const sheetPanelEl = document.getElementById("sheetPanel");
+  sheetPanelEl.addEventListener("input", () => {
+    if (sheetGuard.confirmOnClose) sheetGuard.dirty = true;
+  });
+  sheetPanelEl.addEventListener("change", () => {
+    if (sheetGuard.confirmOnClose) sheetGuard.dirty = true;
+  });
+  sheetPanelEl.addEventListener("click", (e) => {
+    if (!sheetGuard.confirmOnClose) return;
+    if (e.target.closest("[data-close-sheet]")) return;
+    // Buttons mutate the draft (source chips, step reorder/add/remove); form
+    // controls' actual edits are already covered by input/change above.
+    if (e.target.closest("button, [role='button']")) sheetGuard.dirty = true;
+  });
+
   document.getElementById("sheetBackdrop").addEventListener("click", (e) => {
-    if (
-      e.target.id === "sheetBackdrop" ||
-      e.target.closest("[data-close-sheet]")
-    ) {
-      closeSheet();
-    }
+    const isBackdrop = e.target.id === "sheetBackdrop";
+    const isCloseBtn = Boolean(e.target.closest("[data-close-sheet]"));
+    // Form sheets must be closed explicitly — clicking the backdrop does nothing.
+    if (isBackdrop && sheetGuard.confirmOnClose) return;
+    if (isBackdrop || isCloseBtn) requestCloseSheet();
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !document.getElementById("sheetBackdrop").classList.contains("hidden")) {
-      closeSheet();
+    if (e.key !== "Escape") return;
+    const confirmBackdrop = document.getElementById("confirmBackdrop");
+    if (!confirmBackdrop.classList.contains("hidden")) {
+      confirmBackdrop.classList.add("hidden");
+      return;
+    }
+    if (!document.getElementById("sheetBackdrop").classList.contains("hidden")) {
+      requestCloseSheet();
     }
   });
 
