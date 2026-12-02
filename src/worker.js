@@ -736,7 +736,45 @@ async function handleImport(request, env, userId) {
     importedCount += 1;
   }
 
-  return jsonResponse({ imported: importedCount });
+  // Import custom pipeline templates. Global defaults (is_default) are already
+  // seeded by 0001_init.sql, so skip them to avoid clobbering the seed rows.
+  let importedTemplates = 0;
+  const templates = Array.isArray(body.templates) ? body.templates : [];
+  for (const tpl of templates) {
+    const name = cleanStr(tpl.name, 100);
+    const steps = Array.isArray(tpl.steps)
+      ? tpl.steps.map((s) => cleanStr(String(s), 120)).filter(Boolean)
+      : [];
+    if (!name || steps.length === 0 || tpl.is_default) continue;
+
+    let id = cleanStr(tpl.id, 64) || makeId("tpl");
+    const existingOwner = await env.DB.prepare(
+      `SELECT user_id FROM pipeline_templates WHERE id = ?`
+    )
+      .bind(id)
+      .first();
+    if (existingOwner && existingOwner.user_id !== userId) {
+      id = makeId("tpl");
+    }
+
+    await env.DB.prepare(
+      `INSERT OR REPLACE INTO pipeline_templates (id, user_id, name, steps_json, is_default, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        id,
+        userId,
+        name,
+        JSON.stringify(steps),
+        0,
+        cleanStr(tpl.created_at, 40) || now
+      )
+      .run();
+
+    importedTemplates += 1;
+  }
+
+  return jsonResponse({ imported: importedCount, imported_templates: importedTemplates });
 }
 
 export default {
