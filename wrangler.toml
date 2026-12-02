@@ -22,3 +22,9 @@ binding = "DB"
 database_name = "interview-track-db"
 database_id = "dc16a435-f86a-4e3c-94b8-57136847bdcb"
 migrations_dir = "migrations"
+
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
