@@ -80,7 +80,7 @@ const state = {
   pin: sessionStorage.getItem(PIN_KEY) || "",
   view: "board", // 'board' | 'insights'
   filter: "all",
-  sort: "updated",
+  sort: "applied",
   search: "",
   activeJobId: null,
 };
@@ -682,7 +682,24 @@ function renderJobsGrid() {
     return;
   }
 
-  grid.innerHTML = filtered.map(renderJobCard).join("");
+  // Closed outcomes (rejected / ghosted / withdrawn) are grouped into their own
+  // section at the bottom, separate from the active pipeline.
+  const CLOSED_OUTCOMES = ["rejected", "ghosted", "withdrawn"];
+  const activeJobs = filtered.filter((j) => !CLOSED_OUTCOMES.includes(j.outcome));
+  const closedJobs = filtered.filter((j) => CLOSED_OUTCOMES.includes(j.outcome));
+
+  const parts = [];
+  if (activeJobs.length) parts.push(activeJobs.map(renderJobCard).join(""));
+  if (closedJobs.length) {
+    parts.push(`
+      <div class="jobs-section-heading">
+        <span>Closed</span>
+        <span class="jobs-section-count">${closedJobs.length}</span>
+      </div>
+    `);
+    parts.push(closedJobs.map(renderJobCard).join(""));
+  }
+  grid.innerHTML = parts.join("");
 }
 
 function renderInsights() {
@@ -845,6 +862,7 @@ function render() {
 const sheetGuard = {
   confirmOnClose: false, // when true, closing requires an explicit action (no backdrop click)
   dirty: false, // whether the form has unsaved edits
+  dirtySelector: null, // optional CSS selector restricting which inputs mark dirty
 };
 
 function openSheet(html, opts = {}) {
@@ -854,6 +872,7 @@ function openSheet(html, opts = {}) {
   backdrop.classList.remove("hidden");
   document.body.style.overflow = "hidden";
   sheetGuard.confirmOnClose = Boolean(opts.confirmOnDirty);
+  sheetGuard.dirtySelector = opts.dirtySelector || null;
   sheetGuard.dirty = false;
 }
 
@@ -864,6 +883,7 @@ function closeSheet() {
   document.body.style.overflow = "";
   state.activeJobId = null;
   sheetGuard.confirmOnClose = false;
+  sheetGuard.dirtySelector = null;
   sheetGuard.dirty = false;
 }
 
@@ -1398,7 +1418,7 @@ function openJobDetailSheet(jobId) {
       <button type="button" class="btn btn-danger btn-sm" id="detailDeleteBtn">Delete</button>
       <button type="button" class="btn btn-secondary btn-sm" id="detailDoneBtn">Done</button>
     </div>
-  `);
+  `, { confirmOnDirty: true, dirtySelector: "#detailNotes" });
 
   async function saveStepsAndRefresh(nextSteps, nextIdx = currentIdx) {
     const clamped = Math.max(0, Math.min(nextIdx, nextSteps.length - 1));
@@ -1810,16 +1830,23 @@ function bindEvents() {
   });
 
   // Mark the open form as dirty on any real edit, so unsaved changes are guarded.
+  // When dirtySelector is set (e.g. the detail sheet, whose inline edits are
+  // auto-saved), only matching controls count as "unsaved".
   const sheetPanelEl = document.getElementById("sheetPanel");
-  sheetPanelEl.addEventListener("input", () => {
-    if (sheetGuard.confirmOnClose) sheetGuard.dirty = true;
+  const marksDirty = (target) =>
+    sheetGuard.dirtySelector ? target.matches(sheetGuard.dirtySelector) : true;
+  sheetPanelEl.addEventListener("input", (e) => {
+    if (sheetGuard.confirmOnClose && marksDirty(e.target)) sheetGuard.dirty = true;
   });
-  sheetPanelEl.addEventListener("change", () => {
-    if (sheetGuard.confirmOnClose) sheetGuard.dirty = true;
+  sheetPanelEl.addEventListener("change", (e) => {
+    if (sheetGuard.confirmOnClose && marksDirty(e.target)) sheetGuard.dirty = true;
   });
   sheetPanelEl.addEventListener("click", (e) => {
     if (!sheetGuard.confirmOnClose) return;
     if (e.target.closest("[data-close-sheet]")) return;
+    // With a dirtySelector, button-driven edits (chips, step reorder) are
+    // already persisted inline, so they never count as unsaved.
+    if (sheetGuard.dirtySelector) return;
     // Buttons mutate the draft (source chips, step reorder/add/remove); form
     // controls' actual edits are already covered by input/change above.
     if (e.target.closest("button, [role='button']")) sheetGuard.dirty = true;

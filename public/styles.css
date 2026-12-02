@@ -378,6 +378,35 @@ textarea {
   gap: 12px;
 }
 
+/* Section heading for the grouped "Closed" jobs block */
+.jobs-section-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding: 0 2px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+.jobs-section-heading:first-child {
+  margin-top: 0;
+}
+
+.jobs-section-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
 /* Job Card */
 .job-card {
   background: var(--surface);
