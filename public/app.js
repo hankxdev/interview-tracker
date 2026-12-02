@@ -104,7 +104,11 @@ function makeId(prefix = "id") {
 }
 
 function todayStr() {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
 
 function formatShortDate(dateStr) {
@@ -1819,6 +1823,14 @@ function bindEvents() {
     // Buttons mutate the draft (source chips, step reorder/add/remove); form
     // controls' actual edits are already covered by input/change above.
     if (e.target.closest("button, [role='button']")) sheetGuard.dirty = true;
+  });
+  // Prefill empty date inputs with today so the picker opens on the current
+  // month/year instead of forcing users to type "2026-…" every time.
+  sheetPanelEl.addEventListener("focusin", (e) => {
+    const el = e.target;
+    if (el.tagName === "INPUT" && el.type === "date" && !el.value) {
+      el.value = todayStr();
+    }
   });
 
   document.getElementById("sheetBackdrop").addEventListener("click", (e) => {
