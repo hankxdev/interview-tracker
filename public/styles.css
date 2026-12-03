@@ -1015,9 +1015,25 @@ textarea {
   color: var(--text);
 }
 
+/* Default danger state must be visible on touch screens, where hover never fires. */
+.mini-icon-btn.danger {
+  color: var(--rejected-text);
+}
+
 .mini-icon-btn.danger:hover {
   background: var(--rejected-bg);
   color: var(--rejected-text);
+}
+
+.mini-icon-btn:disabled {
+  color: var(--text-muted);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mini-icon-btn:disabled:hover {
+  background: transparent;
+  color: var(--text-muted);
 }
 
 .step-extra-row {
