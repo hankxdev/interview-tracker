@@ -1021,22 +1021,41 @@ textarea {
 }
 
 .step-extra-row {
-  display: grid;
-  grid-template-columns: 132px 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
   padding-left: 33px;
+  min-width: 0;
 }
 
-.step-extra-row input {
+.step-extra-row input,
+.step-extra-row textarea {
   font-size: 0.76rem;
   padding: 5px 8px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--bg);
   outline: none;
+  min-width: 0;
+  font-family: inherit;
 }
 
-.step-extra-row input:focus {
+.step-extra-row input[type="date"] {
+  align-self: flex-start;
+  width: 132px;
+}
+
+.step-extra-row textarea {
+  width: 100%;
+  min-height: 2.8em;
+  line-height: 1.4;
+  resize: vertical;
+  /* Grow with content where supported; falls back to rows="2" elsewhere. */
+  field-sizing: content;
+}
+
+.step-extra-row input:focus,
+.step-extra-row textarea:focus {
   border-color: var(--primary);
 }
 

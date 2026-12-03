@@ -1373,12 +1373,12 @@ function openJobDetailSheet(jobId) {
                       data-edit-step-date="${i}"
                       aria-label="Step date"
                     />
-                    <input
-                      type="text"
+                    <textarea
+                      rows="2"
                       placeholder="Round notes (interviewer, topics...)"
-                      value="${escapeHtml(step.note || "")}"
                       data-edit-step-note="${i}"
-                    />
+                      aria-label="Round notes"
+                    >${escapeHtml(step.note || "")}</textarea>
                   </div>
                 </div>
               `;
