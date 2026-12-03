@@ -469,6 +469,8 @@ textarea {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  /* Reserve two lines so a one-line title doesn't shift the pipeline up */
+  min-height: 2.5em;
 }
 
 .company-row {
@@ -554,6 +556,8 @@ textarea {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+  /* Absorb leftover row height so chips + pipeline stay pinned to the bottom */
+  margin-top: auto;
 }
 
 .meta-chip {
