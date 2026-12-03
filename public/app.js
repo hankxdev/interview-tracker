@@ -1147,7 +1147,7 @@ function openJobFormSheet(existingJob = null) {
         <input type="text" value="${escapeHtml(step.label)}" data-step-rename="${idx}" />
         <button type="button" class="mini-icon-btn" data-step-up="${idx}" title="Move up" ${idx === 0 ? "disabled" : ""}>↑</button>
         <button type="button" class="mini-icon-btn" data-step-down="${idx}" title="Move down" ${idx === draftSteps.length - 1 ? "disabled" : ""}>↓</button>
-        <button type="button" class="mini-icon-btn danger" data-step-del="${idx}" title="Remove step" ${draftSteps.length <= 1 ? "disabled" : ""}>✕</button>
+        <button type="button" class="mini-icon-btn danger" data-step-del="${idx}" title="Remove step" ${draftSteps.length <= 1 ? "disabled" : ""}>×</button>
       </div>
     `
       )
@@ -1363,7 +1363,7 @@ function openJobDetailSheet(jobId) {
                       <button type="button" class="mini-icon-btn" data-insert-after="${i}" title="Insert step below">+</button>
                       <button type="button" class="mini-icon-btn" data-move-step-up="${i}" title="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
                       <button type="button" class="mini-icon-btn" data-move-step-down="${i}" title="Move down" ${i === steps.length - 1 ? "disabled" : ""}>↓</button>
-                      <button type="button" class="mini-icon-btn danger" data-remove-step="${i}" title="Delete step" ${steps.length <= 1 ? "disabled" : ""}>✕</button>
+                      <button type="button" class="mini-icon-btn danger" data-remove-step="${i}" title="Delete step" ${steps.length <= 1 ? "disabled" : ""}>×</button>
                     </div>
                   </div>
                   <div class="step-extra-row">
@@ -1636,7 +1636,7 @@ function openMenuSheet() {
               ${
                 t.is_default
                   ? `<span class="meta-chip">Default</span>`
-                  : `<button type="button" class="mini-icon-btn danger" data-del-tpl="${escapeHtml(t.id)}" title="Delete template">✕</button>`
+                  : `<button type="button" class="mini-icon-btn danger" data-del-tpl="${escapeHtml(t.id)}" title="Delete template">×</button>`
               }
             </div>
           `
